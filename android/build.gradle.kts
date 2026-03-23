@@ -17,6 +17,18 @@ subprojects {
 }
 
 subprojects {
+    afterEvaluate {
+        if (project.plugins.hasPlugin("com.android.library")) {
+            project.extensions.configure<com.android.build.gradle.LibraryExtension> {
+                compileSdk = 36
+                defaultConfig {
+                    minSdk = 21
+                    targetSdk = 36
+                }
+            }
+        }
+    }
+
     project.plugins.withId("com.android.library") {
         project.extensions.getByName("android").let { android ->
             try {
