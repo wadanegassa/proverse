@@ -1,77 +1,74 @@
 # ProVerse 🌌
-
-**ProVerse** is a modern, visually stunning mind-mapping and note-taking application built with Flutter. It reimagines notes as a "universe" where ideas are nodes connected in an infinite space, allowing for non-linear thinking and creative brainstorming.
+**ProVerse** is a high-fidelity, architectural mind-mapping and productivity engine designed for premium non-linear thinking. It reimagines notes as a "universe" where ideas are living nodes, visually interlinked in an infinite, glassmorphic space.
 
 ---
 
-## ✨ Features
+## 🚀 Key Pillars of the Experience
 
-- **Infinite Canvas**: Navigate a boundless space to map out your thoughts without constraints.
-- **Dynamic Node System**: Create, edit, and link nodes with a fluid, interactive interface.
-- **Animated Connections**: Beautifully animated "flow" lines that visualize the relationships between your ideas.
-- **Nebula Background**: A dynamic, interactive background that makes the workspace feel alive.
-- **Offline First**: All data is persisted locally using Isar, ensuring your notes are always available.
-- **Material 3 Design**: A premium UI with dark mode support and smooth micro-animations.
+### 💎 Divergent Design Identity
+ProVerse separates **Aesthetic Summarization** from **Intelligent Control**:
+- **Node Cards**: Premium summaries featuring **Glass Reflections**, **Physical Textures**, and **Archival Temporal Data**.
+- **Control Dashboards**: The Editor transforms into a specialized mission-control suite (e.g., **Goal Success Hub**, **Task Operations Hub**) for deep focus and granular management.
+
+### 📋 Intelligent Productivity
+- **Multi-Task Checklists**: Granular sub-task management within any Task node, with real-time "Step Progress" visible directly on the canvas.
+- **Goal Success Metrics**: Integrated deadline tracking with dynamic progress bars and visual "Days Left" countdowns.
+- **Emotional Resonance**: Mood-tracking journals with emoji-based reflection logs and atmospheric background pulses.
+
+### 🔗 4-Way Architectural Linking
+- **Perfect Borders**: Initiate connections from any of the four glowing ports (Top, Bottom, Left, Right) for a truly fluid canvas experience.
+- **High-Fidelity Curves**: Animated cubic Bézier paths with glowing flow-dots that visualize the direction and energy of your ideas.
+
+### 🧭 Immersive Onboarding
+- **Guided Initialization**: A professional, glassmorphic first-time tutorial that guides you through the interface using animated arrows and interactive hints.
+
+---
+
+## ✨ Core Features
+
+- **Infinite Interactive Canvas**: Navigate a boundless space to map project architectures without constraints.
+- **Cyber-Obsidian Dark Mode**: A premium "Deep Space" aesthetic with rich navy bases and ethereal violet atmospheric glows.
+- **Ultra-Stable Layouts**: Hardened RenderBox logic with **NaN/Infinity Protection** for perfect mathematical stability across all devices.
+- **Offline First & Secure**: All data is persisted locally via **Isar**, ensuring your data stays private and available 24/7.
 
 ---
 
 ## 🛠️ Tech Stack & Tools
 
-### Core Framework
-- **[Flutter](https://flutter.dev/)**: For a high-performance, cross-platform experience.
-- **[Dart](https://dart.dev/)**: The language powering the application logic.
-
-### State Management
-- **[Provider](https://pub.dev/packages/provider)**: Effortless state management and dependency injection.
-
-### Data Layer
-- **[Isar](https://isar.dev/)**: A super-fast, offline-first NoSQL database for Flutter.
-- **[Path Provider](https://pub.dev/packages/path_provider)**: For reliable local file system access.
-
-### UI & Animations
-- **[Flutter Animate](https://pub.dev/packages/flutter_animate)**: Powering the smooth transitions and effects.
-- **[Google Fonts](https://pub.dev/packages/google_fonts)**: Clean, professional typography (Outfit/Inter).
-- **[Vector Math](https://pub.dev/packages/vector_math)**: Handling complex canvas calculations.
+- **[Flutter](https://flutter.dev/)**: High-performance, cross-platform UI.
+- **[Isar](https://isar.dev/)**: Blazing-fast NoSQL local database.
+- **[Flutter Animate](https://pub.dev/packages/flutter_animate)**: Powering all premium micro-interactions.
+- **[Shared Preferences](https://pub.dev/packages/shared_preferences)**: Persistent user-state management.
+- **[Google Fonts](https://pub.dev/packages/google_fonts)**: Clean, professional typography (Outfit).
 
 ---
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-- Flutter SDK (latest stable)
-- Dart SDK
-- Android Studio / VS Code with Flutter extension
-
 ### Installation
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-repo/proverse.git
-   ```
-2. Navigate to the project directory:
-   ```bash
-   cd proverse
-   ```
-3. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
-4. Run the code generator (for Isar):
-   ```bash
-   dart run build_runner build
-   ```
-5. Launch the app:
-   ```bash
-   flutter run
-   ```
+1.  **Clone & Sync**:
+    ```bash
+    git clone https://github.com/your-repo/proverse.git
+    flutter pub get
+    ```
+2.  **Generate Database Code**:
+    ```bash
+    dart run build_runner build
+    ```
+3.  **Launch the Universe**:
+    ```bash
+    flutter run
+    ```
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Project Architecture
+Follows a clean **Divergle/Logic/Data** separation:
+- `lib/data`: Models and Repository layer (Isar).
+- `lib/providers`: Domain-specific business logic (Node/Canvas/ThemeProvider).
+- `lib/widgets`: High-fidelity UI components, custom painters, and glassmorphic overlays.
+- `lib/utils`: Design Tokens (`AppMetrics`, `AppGradients`, `AppShadows`).
 
-ProVerse follows a clean, provider-based architecture:
-- `lib/data`: Models, repositories, and local database services.
-- `lib/providers`: Domain logic and state management.
-- `lib/widgets`: Modular UI components and custom painters.
-- `lib/screens`: High-level page layouts.
+---
+*The ProVerse is ready. Map your mind with architectural precision.*
