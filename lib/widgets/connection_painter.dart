@@ -8,7 +8,7 @@ class ConnectionPainter extends CustomPainter {
   final Color color;
   final Offset? dragConnectionEnd;
   final String? connectingFromNodeId;
-  final double animationProgress; // 0.0 to 1.0
+  final double animationProgress;
 
   ConnectionPainter({
     required this.nodes,
@@ -21,21 +21,19 @@ class ConnectionPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Dynamically adjust color for better visibility in dark mode
-    final isDark = color.computeLuminance() < 0.5; // This is a heuristic, but usually primary color is dark in dark themes
-    // Actually, it's better to check if the background is dark. 
-    // Since we pass Theme.of(context).primaryColor, let's just make it pop more.
-    
-    final linePaint = Paint()
-      ..color = (isDark ? Color.alphaBlend(Colors.white.withOpacity(0.3), color) : color).withOpacity(0.9)
-      ..strokeWidth = 4.0
+    final accentColor = const Color(0xFF4F46E5);
+
+    final paint = Paint()
+      ..color = const Color(0xFF4F46E5)
+      ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
-    final shadowPaint = Paint()
-      ..color = color.withOpacity(0.3)
-      ..strokeWidth = 12.0
+    final glowPaint = Paint()
+      ..color = accentColor.withOpacity(0.15)
+      ..strokeWidth = 8.0
       ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
       ..style = PaintingStyle.stroke;
 
     final dotPaint = Paint()
@@ -48,14 +46,16 @@ class ConnectionPainter extends CustomPainter {
 
       if (fromNode.uuid.isEmpty || toNode.uuid.isEmpty) continue;
 
-      final fromPoint = Offset(fromNode.x + 110, fromNode.y + 60);
-      final toPoint = Offset(toNode.x + 110, toNode.y + 60);
+      // Calculate connection points (center of the nodes)
+      final fromPoint = Offset(fromNode.x + 120, fromNode.y + 65);
+      final toPoint = Offset(toNode.x + 120, toNode.y + 65);
 
       final path = Path();
       path.moveTo(fromPoint.dx, fromPoint.dy);
       
-      final controlPoint1 = Offset(fromPoint.dx + (toPoint.dx - fromPoint.dx) / 2, fromPoint.dy);
-      final controlPoint2 = Offset(fromPoint.dx + (toPoint.dx - fromPoint.dx) / 2, toPoint.dy);
+      final dx = (toPoint.dx - fromPoint.dx).abs();
+      final controlPoint1 = Offset(fromPoint.dx + (toPoint.dx > fromPoint.dx ? dx * 0.5 : -dx * 0.5), fromPoint.dy);
+      final controlPoint2 = Offset(toPoint.dx - (toPoint.dx > fromPoint.dx ? dx * 0.5 : -dx * 0.5), toPoint.dy);
       
       path.cubicTo(
         controlPoint1.dx, controlPoint1.dy,
@@ -63,53 +63,60 @@ class ConnectionPainter extends CustomPainter {
         toPoint.dx, toPoint.dy,
       );
 
-      canvas.drawPath(path, shadowPaint);
-      canvas.drawPath(path, linePaint);
+      canvas.drawPath(path, glowPaint);
+      canvas.drawPath(path, paint);
 
-      // Draw flowing dots
+      // Flowing path animation
       final pathMetrics = path.computeMetrics();
       for (var metric in pathMetrics) {
         final length = metric.length;
-        // Draw 3 dots along each path
-        for (int i = 0; i < 3; i++) {
-          final distance = (length * (animationProgress + i / 3)) % length;
+        if (length < 10) continue;
+        
+        final dotPaintLocal = Paint()
+          ..color = Colors.white
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+        
+        final dotCount = (length / 60).floor() + 1;
+        for (int i = 0; i < dotCount; i++) {
+          final double distance = 
+              ((animationProgress * length) + (i * 60)) % length;
+          
           final tangent = metric.getTangentForOffset(distance);
           if (tangent != null) {
-            canvas.drawCircle(tangent.position, 3.0, dotPaint);
-            // Optional: Draw a small glow around the dot
-            canvas.drawCircle(tangent.position, 6.0, Paint()
-              ..color = Colors.white.withOpacity(0.2)
-              ..style = PaintingStyle.fill);
+            // Subtle outer glow
+            final glowPaint = Paint()
+              ..color = accentColor.withOpacity(0.5)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+            canvas.drawCircle(tangent.position, 4, glowPaint);
+            
+            // Center dot
+            canvas.drawCircle(tangent.position, 2.5, Paint()..color = Colors.white);
           }
         }
       }
     }
 
-    // Draw ghost line if connecting
     if (connectingFromNodeId != null && dragConnectionEnd != null) {
-       final fromNode = nodes.firstWhere((n) => n.uuid == connectingFromNodeId, orElse: () => NoteNode()..uuid = '');
-       if (fromNode.uuid.isNotEmpty) {
-         final fromPoint = Offset(fromNode.x + 110, fromNode.y + 60);
-         final ghostPaint = Paint()
-           ..color = (isDark ? Color.alphaBlend(Colors.white.withOpacity(0.3), color) : color).withOpacity(0.3 + (animationProgress * 0.2)) // Pulsing opacity
-           ..strokeWidth = 3.0
-           ..style = PaintingStyle.stroke
-           ..strokeCap = StrokeCap.round;
-           
-         final path = Path();
-         path.moveTo(fromPoint.dx, fromPoint.dy);
-         path.lineTo(dragConnectionEnd!.dx, dragConnectionEnd!.dy);
-         
-         canvas.drawPath(path, ghostPaint);
-         
-         // Draw a small target circle at the end of the drag
-         canvas.drawCircle(dragConnectionEnd!, 10 * animationProgress, ghostPaint..style = PaintingStyle.fill);
-       }
+      final fromNode = nodes.firstWhere((n) => n.uuid == connectingFromNodeId, orElse: () => NoteNode()..uuid = '');
+      if (fromNode.uuid.isNotEmpty) {
+        final fromPoint = Offset(fromNode.x + 120, fromNode.y + 65);
+        final ghostPaint = Paint()
+          ..color = accentColor.withOpacity(0.3 + (animationProgress * 0.2))
+          ..strokeWidth = 2.0
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round;
+          
+        canvas.drawLine(fromPoint, dragConnectionEnd!, ghostPaint);
+        
+        canvas.drawCircle(
+          dragConnectionEnd!, 
+          8.0, 
+          Paint()..color = accentColor.withOpacity(0.2 * animationProgress)
+        );
+      }
     }
   }
 
   @override
-  bool shouldRepaint(covariant ConnectionPainter oldDelegate) {
-    return oldDelegate.nodes != nodes || oldDelegate.connections != connections;
-  }
+  bool shouldRepaint(covariant ConnectionPainter oldDelegate) => true;
 }
