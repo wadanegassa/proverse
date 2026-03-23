@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../data/models/note_node.dart';
 import '../data/models/connection.dart';
 import '../data/repositories/note_repository.dart';
+import '../utils/style_system.dart';
 
 class NodeProvider extends ChangeNotifier {
   final NoteRepository _repository;
@@ -133,4 +134,25 @@ class NodeProvider extends ChangeNotifier {
     await _repository.deleteConnection(id);
   }
 
+  Future<void> cleanUpWorkspace() async {
+    if (_nodes.isEmpty) return;
+    
+    const double startX = AppMetrics.cleanupStartX;
+    const double startY = AppMetrics.cleanupStartY;
+    const double spacingX = AppMetrics.cleanupSpacingX;
+    const double spacingY = AppMetrics.cleanupSpacingY;
+    const int columns = 4;
+
+    for (int i = 0; i < _nodes.length; i++) {
+       final node = _nodes[i];
+       final row = i ~/ columns;
+       final col = i % columns;
+       
+       node.x = startX + (col * spacingX);
+       node.y = startY + (row * spacingY);
+       
+       await _repository.updateNote(node);
+    }
+    notifyListeners();
+  }
 }
