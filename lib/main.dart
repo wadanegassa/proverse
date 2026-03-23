@@ -7,6 +7,7 @@ import 'providers/canvas_provider.dart';
 import 'providers/theme_provider.dart';
 import 'utils/app_theme.dart';
 import 'screens/home_screen.dart';
+import 'providers/onboarding_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +24,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => CanvasProvider()),
+        ChangeNotifierProvider(create: (_) => OnboardingProvider()),
         ChangeNotifierProvider.value(value: nodeProvider),
       ],
       child: const ProVerseApp(),
