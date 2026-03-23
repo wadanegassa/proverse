@@ -32,49 +32,74 @@ const NoteNodeSchema = CollectionSchema(
       name: r'createdAt',
       type: IsarType.dateTime,
     ),
-    r'isExpanded': PropertySchema(
+    r'deadline': PropertySchema(
       id: 3,
+      name: r'deadline',
+      type: IsarType.dateTime,
+    ),
+    r'isCompleted': PropertySchema(
+      id: 4,
+      name: r'isCompleted',
+      type: IsarType.bool,
+    ),
+    r'isExpanded': PropertySchema(
+      id: 5,
       name: r'isExpanded',
       type: IsarType.bool,
     ),
     r'isFavorite': PropertySchema(
-      id: 4,
+      id: 6,
       name: r'isFavorite',
       type: IsarType.bool,
     ),
+    r'mood': PropertySchema(
+      id: 7,
+      name: r'mood',
+      type: IsarType.string,
+    ),
+    r'priority': PropertySchema(
+      id: 8,
+      name: r'priority',
+      type: IsarType.long,
+    ),
+    r'progress': PropertySchema(
+      id: 9,
+      name: r'progress',
+      type: IsarType.double,
+    ),
     r'tags': PropertySchema(
-      id: 5,
+      id: 10,
       name: r'tags',
       type: IsarType.stringList,
     ),
     r'title': PropertySchema(
-      id: 6,
+      id: 11,
       name: r'title',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 7,
+      id: 12,
       name: r'type',
       type: IsarType.byte,
       enumMap: _NoteNodetypeEnumValueMap,
     ),
     r'updatedAt': PropertySchema(
-      id: 8,
+      id: 13,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
     r'uuid': PropertySchema(
-      id: 9,
+      id: 14,
       name: r'uuid',
       type: IsarType.string,
     ),
     r'x': PropertySchema(
-      id: 10,
+      id: 15,
       name: r'x',
       type: IsarType.double,
     ),
     r'y': PropertySchema(
-      id: 11,
+      id: 16,
       name: r'y',
       type: IsarType.double,
     )
@@ -114,6 +139,12 @@ int _noteNodeEstimateSize(
 ) {
   var bytesCount = offsets.last;
   bytesCount += 3 + object.content.length * 3;
+  {
+    final value = object.mood;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.tags.length * 3;
   {
     for (var i = 0; i < object.tags.length; i++) {
@@ -135,15 +166,20 @@ void _noteNodeSerialize(
   writer.writeLong(offsets[0], object.color);
   writer.writeString(offsets[1], object.content);
   writer.writeDateTime(offsets[2], object.createdAt);
-  writer.writeBool(offsets[3], object.isExpanded);
-  writer.writeBool(offsets[4], object.isFavorite);
-  writer.writeStringList(offsets[5], object.tags);
-  writer.writeString(offsets[6], object.title);
-  writer.writeByte(offsets[7], object.type.index);
-  writer.writeDateTime(offsets[8], object.updatedAt);
-  writer.writeString(offsets[9], object.uuid);
-  writer.writeDouble(offsets[10], object.x);
-  writer.writeDouble(offsets[11], object.y);
+  writer.writeDateTime(offsets[3], object.deadline);
+  writer.writeBool(offsets[4], object.isCompleted);
+  writer.writeBool(offsets[5], object.isExpanded);
+  writer.writeBool(offsets[6], object.isFavorite);
+  writer.writeString(offsets[7], object.mood);
+  writer.writeLong(offsets[8], object.priority);
+  writer.writeDouble(offsets[9], object.progress);
+  writer.writeStringList(offsets[10], object.tags);
+  writer.writeString(offsets[11], object.title);
+  writer.writeByte(offsets[12], object.type.index);
+  writer.writeDateTime(offsets[13], object.updatedAt);
+  writer.writeString(offsets[14], object.uuid);
+  writer.writeDouble(offsets[15], object.x);
+  writer.writeDouble(offsets[16], object.y);
 }
 
 NoteNode _noteNodeDeserialize(
@@ -156,17 +192,22 @@ NoteNode _noteNodeDeserialize(
   object.color = reader.readLong(offsets[0]);
   object.content = reader.readString(offsets[1]);
   object.createdAt = reader.readDateTime(offsets[2]);
+  object.deadline = reader.readDateTimeOrNull(offsets[3]);
   object.id = id;
-  object.isExpanded = reader.readBool(offsets[3]);
-  object.isFavorite = reader.readBool(offsets[4]);
-  object.tags = reader.readStringList(offsets[5]) ?? [];
-  object.title = reader.readString(offsets[6]);
-  object.type = _NoteNodetypeValueEnumMap[reader.readByteOrNull(offsets[7])] ??
+  object.isCompleted = reader.readBool(offsets[4]);
+  object.isExpanded = reader.readBool(offsets[5]);
+  object.isFavorite = reader.readBool(offsets[6]);
+  object.mood = reader.readStringOrNull(offsets[7]);
+  object.priority = reader.readLongOrNull(offsets[8]);
+  object.progress = reader.readDouble(offsets[9]);
+  object.tags = reader.readStringList(offsets[10]) ?? [];
+  object.title = reader.readString(offsets[11]);
+  object.type = _NoteNodetypeValueEnumMap[reader.readByteOrNull(offsets[12])] ??
       NodeType.text;
-  object.updatedAt = reader.readDateTime(offsets[8]);
-  object.uuid = reader.readString(offsets[9]);
-  object.x = reader.readDouble(offsets[10]);
-  object.y = reader.readDouble(offsets[11]);
+  object.updatedAt = reader.readDateTime(offsets[13]);
+  object.uuid = reader.readString(offsets[14]);
+  object.x = reader.readDouble(offsets[15]);
+  object.y = reader.readDouble(offsets[16]);
   return object;
 }
 
@@ -184,23 +225,33 @@ P _noteNodeDeserializeProp<P>(
     case 2:
       return (reader.readDateTime(offset)) as P;
     case 3:
-      return (reader.readBool(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 4:
       return (reader.readBool(offset)) as P;
     case 5:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readBool(offset)) as P;
     case 6:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 7:
+      return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readLongOrNull(offset)) as P;
+    case 9:
+      return (reader.readDouble(offset)) as P;
+    case 10:
+      return (reader.readStringList(offset) ?? []) as P;
+    case 11:
+      return (reader.readString(offset)) as P;
+    case 12:
       return (_NoteNodetypeValueEnumMap[reader.readByteOrNull(offset)] ??
           NodeType.text) as P;
-    case 8:
+    case 13:
       return (reader.readDateTime(offset)) as P;
-    case 9:
+    case 14:
       return (reader.readString(offset)) as P;
-    case 10:
+    case 15:
       return (reader.readDouble(offset)) as P;
-    case 11:
+    case 16:
       return (reader.readDouble(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -643,6 +694,75 @@ extension NoteNodeQueryFilter
     });
   }
 
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> deadlineIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'deadline',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> deadlineIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'deadline',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> deadlineEqualTo(
+      DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'deadline',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> deadlineGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'deadline',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> deadlineLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'deadline',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> deadlineBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'deadline',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -695,6 +815,16 @@ extension NoteNodeQueryFilter
     });
   }
 
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> isCompletedEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isCompleted',
+        value: value,
+      ));
+    });
+  }
+
   QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> isExpandedEqualTo(
       bool value) {
     return QueryBuilder.apply(this, (query) {
@@ -711,6 +841,283 @@ extension NoteNodeQueryFilter
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'isFavorite',
         value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'mood',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'mood',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mood',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'mood',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'mood',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'mood',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'mood',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'mood',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'mood',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'mood',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'mood',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> moodIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'mood',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> priorityIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'priority',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> priorityIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'priority',
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> priorityEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'priority',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> priorityGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'priority',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> priorityLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'priority',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> priorityBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'priority',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> progressEqualTo(
+    double value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'progress',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> progressGreaterThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'progress',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> progressLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'progress',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterFilterCondition> progressBetween(
+    double lower,
+    double upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'progress',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
       ));
     });
   }
@@ -1465,6 +1872,30 @@ extension NoteNodeQuerySortBy on QueryBuilder<NoteNode, NoteNode, QSortBy> {
     });
   }
 
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByDeadline() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'deadline', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByDeadlineDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'deadline', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByIsCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByIsCompletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.desc);
+    });
+  }
+
   QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByIsExpanded() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isExpanded', Sort.asc);
@@ -1486,6 +1917,42 @@ extension NoteNodeQuerySortBy on QueryBuilder<NoteNode, NoteNode, QSortBy> {
   QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByIsFavoriteDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isFavorite', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByMood() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mood', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByMoodDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mood', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByPriority() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'priority', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByPriorityDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'priority', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByProgress() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'progress', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> sortByProgressDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'progress', Sort.desc);
     });
   }
 
@@ -1600,6 +2067,18 @@ extension NoteNodeQuerySortThenBy
     });
   }
 
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByDeadline() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'deadline', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByDeadlineDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'deadline', Sort.desc);
+    });
+  }
+
   QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1609,6 +2088,18 @@ extension NoteNodeQuerySortThenBy
   QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByIsCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByIsCompletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.desc);
     });
   }
 
@@ -1633,6 +2124,42 @@ extension NoteNodeQuerySortThenBy
   QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByIsFavoriteDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isFavorite', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByMood() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mood', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByMoodDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'mood', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByPriority() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'priority', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByPriorityDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'priority', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByProgress() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'progress', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QAfterSortBy> thenByProgressDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'progress', Sort.desc);
     });
   }
 
@@ -1730,6 +2257,18 @@ extension NoteNodeQueryWhereDistinct
     });
   }
 
+  QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByDeadline() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'deadline');
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByIsCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isCompleted');
+    });
+  }
+
   QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByIsExpanded() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isExpanded');
@@ -1739,6 +2278,25 @@ extension NoteNodeQueryWhereDistinct
   QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByIsFavorite() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isFavorite');
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByMood(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'mood', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByPriority() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'priority');
+    });
+  }
+
+  QueryBuilder<NoteNode, NoteNode, QDistinct> distinctByProgress() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'progress');
     });
   }
 
@@ -1813,6 +2371,18 @@ extension NoteNodeQueryProperty
     });
   }
 
+  QueryBuilder<NoteNode, DateTime?, QQueryOperations> deadlineProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'deadline');
+    });
+  }
+
+  QueryBuilder<NoteNode, bool, QQueryOperations> isCompletedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isCompleted');
+    });
+  }
+
   QueryBuilder<NoteNode, bool, QQueryOperations> isExpandedProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isExpanded');
@@ -1822,6 +2392,24 @@ extension NoteNodeQueryProperty
   QueryBuilder<NoteNode, bool, QQueryOperations> isFavoriteProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isFavorite');
+    });
+  }
+
+  QueryBuilder<NoteNode, String?, QQueryOperations> moodProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'mood');
+    });
+  }
+
+  QueryBuilder<NoteNode, int?, QQueryOperations> priorityProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'priority');
+    });
+  }
+
+  QueryBuilder<NoteNode, double, QQueryOperations> progressProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'progress');
     });
   }
 

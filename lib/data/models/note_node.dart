@@ -30,6 +30,17 @@ class NoteNode {
 
   late List<String> tags;
 
+  // New Specialized Features
+  DateTime? deadline;
+  double progress = 0.0; // 0.0 to 1.0
+  int? priority; // 0: Low, 1: Medium, 2: High
+  String? mood;
+  bool isCompleted = false;
+  
+  // Checklist Support (Multi-Task)
+  List<String> checklist = [];
+  List<bool> checklistCompleted = [];
+
   late DateTime createdAt;
   late DateTime updatedAt;
 
